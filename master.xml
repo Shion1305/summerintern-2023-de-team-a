@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<salesOfficeMaster>
+    <office>
+        <officeId>1</officeId>
+        <officeName>Tokyo Branch</officeName>
+        <address>Tokyo, Chiyoda-ku, 123-4567</address>
+        <phone>03-1234-5678</phone>
+        <managerName>Tanaka Hiroshi</managerName>
+    </office>
+    <office>
+        <officeId>2</officeId>
+        <officeName>Osaka Branch</officeName>
+        <address>Osaka, Kita-ku, 987-6543</address>
+        <phone>06-2345-6789</phone>
+        <managerName>Suzuki Ichiro</managerName>
+    </office>
+    <office>
+        <officeId>3</officeId>
+        <officeName>Yokohama Branch</officeName>
+        <address>Yokohama, Nishi-ku, 222-3333</address>
+        <phone>045-3456-7890</phone>
+        <managerName>Watanabe Ken</managerName>
+    </office>
+    <office>
+        <officeId>4</officeId>
+        <officeName>Sapporo Branch</officeName>
+        <address>Sapporo, Chuo-ku, 444-5555</address>
+        <phone>011-4567-8901</phone>
+        <managerName>Kato Miki</managerName>
+    </office>
+</salesOfficeMaster>
