@@ -19,8 +19,22 @@ resource "aws_route_table" "terraform_public_route_table" {
   vpc_id = aws_vpc.terraform_main.id
 
   route {
+    cidr_block = "10.0.0.0/16"
+    gateway_id = aws_vpc_peering_connection.main_vpc_peering_mysql.id
+  }
+
+  route {
+    cidr_block = "10.1.0.0/16"
+    gateway_id = aws_vpc_peering_connection.main_vpc_peering_postgres.id
+  }
+
+  route {
     cidr_block = "0.0.0.0/0"
     gateway_id = aws_internet_gateway.terraform_igw.id
+  }
+
+  tags = {
+    Name = "terraform-public-route-table"
   }
 }
 
@@ -130,6 +144,7 @@ resource "aws_nat_gateway" "nat_gw" {
 resource "aws_route_table" "private_route_table" {
   vpc_id = aws_vpc.terraform_main.id
 
+
   route {
     cidr_block     = "0.0.0.0/0"
     nat_gateway_id = aws_nat_gateway.nat_gw.id
@@ -156,13 +171,6 @@ resource "aws_vpc_peering_connection" "main_vpc_peering_mysql" {
   }
 }
 
-resource "aws_route" "peer_to_mysql_bastion" {
-  route_table_id            = aws_route_table.terraform_public_route_table.id
-  destination_cidr_block    = "10.0.0.0/16" # Replace with the CIDR block of the existing VPC
-  vpc_peering_connection_id = aws_vpc_peering_connection.main_vpc_peering_mysql.id
-}
-
-
 resource "aws_vpc_peering_connection" "main_vpc_peering_postgres" {
   vpc_id      = aws_vpc.terraform_main.id
   peer_vpc_id = "vpc-0de1d44e4ad2b2b5d" # Replace with the actual VPC ID of the existing VPC
@@ -171,12 +179,6 @@ resource "aws_vpc_peering_connection" "main_vpc_peering_postgres" {
   tags = {
     Name = "connection-to-postgres-bastion-vpc"
   }
-}
-
-resource "aws_route" "peer_to_postgres_bastion" {
-  route_table_id            = aws_route_table.terraform_public_route_table.id
-  destination_cidr_block    = "10.1.0.0/16" # Replace with the CIDR block of the existing VPC
-  vpc_peering_connection_id = aws_vpc_peering_connection.main_vpc_peering_postgres.id
 }
 
 resource "aws_vpc_endpoint" "terraform_s3_endpoint" {
