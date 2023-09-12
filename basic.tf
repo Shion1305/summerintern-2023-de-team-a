@@ -157,3 +157,14 @@ resource "aws_route" "peer_to_postgres_bastion" {
   destination_cidr_block    = "10.1.0.0/16" # Replace with the CIDR block of the existing VPC
   vpc_peering_connection_id = aws_vpc_peering_connection.main_vpc_peering_postgres.id
 }
+
+resource "aws_vpc_endpoint" "terraform_s3_endpoint" {
+  vpc_id            = aws_vpc.terraform_main.id
+  service_name      = "com.amazonaws.ap-northeast-1.s3"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids   = [aws_route_table.private_route_table.id]
+
+  tags = {
+    Name = "terraform-s3-endpoint"
+  }
+}
