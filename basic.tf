@@ -6,9 +6,9 @@ provider "aws" {
 resource "aws_vpc" "terraform_main" {
   cidr_block = "10.5.0.0/16"
 
-    tags = {
-        Name = "terraform-main"
-    }
+  tags = {
+    Name = "terraform-main"
+  }
 }
 
 resource "aws_internet_gateway" "terraform_igw" {
@@ -76,6 +76,10 @@ resource "aws_security_group" "terraform_private_sg" {
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
+
+  tags = {
+    Name = "terraform-private-sg"
+  }
 }
 
 resource "aws_instance" "terraform_team-a-bastion" {
@@ -103,11 +107,19 @@ resource "aws_instance" "terraform_team-a-core" {
 }
 resource "aws_eip" "nat_eip" {
   vpc = true
+
+  tags = {
+    Name = "terraform-nat-eip"
+  }
 }
 
 resource "aws_nat_gateway" "nat_gw" {
   allocation_id = aws_eip.nat_eip.id
   subnet_id     = aws_subnet.terraform_public_subnet.id
+
+  tags = {
+    Name = "terraform-nat-gateway"
+  }
 }
 
 resource "aws_route_table" "private_route_table" {
@@ -116,6 +128,10 @@ resource "aws_route_table" "private_route_table" {
   route {
     cidr_block     = "0.0.0.0/0"
     nat_gateway_id = aws_nat_gateway.nat_gw.id
+  }
+
+  tags = {
+    Name = "terraform-private-route-table"
   }
 }
 
@@ -131,7 +147,7 @@ resource "aws_vpc_peering_connection" "main_vpc_peering_mysql" {
   auto_accept = true
 
   tags = {
-    Name = "connection-to-mysql-bastion-vpc"
+    Name = "peering-to-mysql-bastion-vpc"
   }
 }
 
