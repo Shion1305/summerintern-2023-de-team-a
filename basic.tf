@@ -101,6 +101,11 @@ resource "aws_instance" "terraform_team-a-core" {
   vpc_security_group_ids = [aws_security_group.terraform_private_sg.id]
   key_name               = "intern-team-a" # Replace with your SSH key name
 
+  root_block_device {
+    volume_type = "gp2"
+    volume_size = 20
+  }
+
   tags = {
     Name = "team-a-core"
   }
