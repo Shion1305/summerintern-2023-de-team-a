@@ -1,10 +1,10 @@
 provider "aws" {
-  region  = "ap-northeast-1"
-  profile = "CHURA_DATA"
+  region  = var.region
+  profile = var.profile
 }
 
 resource "aws_vpc" "terraform_main" {
-  cidr_block = "10.5.0.0/16"
+  cidr_block = var.main_cidr_block
 
   tags = {
     Name = "terraform-main"
@@ -19,12 +19,12 @@ resource "aws_route_table" "terraform_public_route_table" {
   vpc_id = aws_vpc.terraform_main.id
 
   route {
-    cidr_block = "10.0.0.0/16"
+    cidr_block = var.cidr_block_churastore
     gateway_id = aws_vpc_peering_connection.main_vpc_peering_mysql.id
   }
 
   route {
-    cidr_block = "10.1.0.0/16"
+    cidr_block = var.cidr_block_churawarehouse
     gateway_id = aws_vpc_peering_connection.main_vpc_peering_postgres.id
   }
 
@@ -97,11 +97,11 @@ resource "aws_security_group" "terraform_private_sg" {
 }
 
 resource "aws_instance" "terraform_team-a-bastion" {
-  ami                    = "ami-0a21e01face015dd9" # Replace with the latest Amazon Linux 2 LTS AMI ID
-  instance_type          = "t2.micro"
+  ami                    = var.instance_ami_id
+  instance_type          = var.instance_type_bastion
   subnet_id              = aws_subnet.terraform_public_subnet.id
   vpc_security_group_ids = [aws_security_group.terraform_bastion_sg.id]
-  key_name               = "intern-team-a" # Replace with your SSH key name
+  key_name               = var.instance_key_name
 
   tags = {
     Name = "team-a-bastion"
@@ -109,19 +109,19 @@ resource "aws_instance" "terraform_team-a-bastion" {
 }
 
 resource "aws_instance" "terraform_team-a-core" {
-  ami                    = "ami-0a21e01face015dd9" # Replace with the latest Amazon Linux 2 LTS AMI ID
-  instance_type          = "t2.medium"
+  ami                    = var.instance_ami_id
+  instance_type          = var.instance_type_core
   subnet_id              = aws_subnet.terraform_private_subnet.id
   vpc_security_group_ids = [aws_security_group.terraform_private_sg.id]
   key_name               = "intern-team-a" # Replace with your SSH key name
 
   root_block_device {
     volume_type = "gp2"
-    volume_size = 20
+    volume_size = var.instance_volume_size_core
   }
 
   tags = {
-    Name = "team-a-core"
+    Name = "terraform-team-a-core"
   }
 }
 resource "aws_eip" "nat_eip" {
@@ -163,21 +163,21 @@ resource "aws_route_table_association" "private_subnet_association" {
 
 resource "aws_vpc_peering_connection" "main_vpc_peering_mysql" {
   vpc_id      = aws_vpc.terraform_main.id
-  peer_vpc_id = "vpc-047b086f160019bb5" # Replace with the actual VPC ID of the existing VPC
+  peer_vpc_id = var.vpc_id_churastore
   auto_accept = true
 
   tags = {
-    Name = "peering-to-mysql-bastion-vpc"
+    Name = "terraform-peering-to-mysql-bastion-vpc"
   }
 }
 
 resource "aws_vpc_peering_connection" "main_vpc_peering_postgres" {
   vpc_id      = aws_vpc.terraform_main.id
-  peer_vpc_id = "vpc-0de1d44e4ad2b2b5d" # Replace with the actual VPC ID of the existing VPC
+  peer_vpc_id = var.vpc_id_churawarehouse
   auto_accept = true
 
   tags = {
-    Name = "connection-to-postgres-bastion-vpc"
+    Name = "terraform-peering-to-postgres-bastion-vpc"
   }
 }
 
