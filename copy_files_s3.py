@@ -4,9 +4,9 @@ import boto3
 
 s3 = boto3.client('s3')
 
-import boto3
 from typing import List
 
+# https://qiita.com/smiler5617/items/66eb929bd6bac7737615
 def ls(bucket: str, prefix: str, recursive: bool = False) -> List[str]:
     """S3上のファイルリスト取得
 
