@@ -3,8 +3,8 @@ package main
 import (
 	"bytes"
 	"context"
-	"fmt"
 	"lambda-golang/lib"
+	"log"
 	"os"
 
 	"github.com/aws/aws-lambda-go/events"
@@ -14,7 +14,8 @@ import (
 	"github.com/aws/aws-sdk-go/service/s3"
 )
 
-func handler(ctx context.Context, s3Event events.S3Event) {
+func Handler(ctx context.Context, s3Event events.S3Event) {
+	log.Println("Request start...!!!")
 	sess := session.Must(session.NewSession(&aws.Config{
 		Region: aws.String(os.Getenv("AWS_REGION")),
 	}))
@@ -31,7 +32,7 @@ func handler(ctx context.Context, s3Event events.S3Event) {
 		}
 		obj, err := s3Client.GetObject(objInput)
 		if err != nil {
-			fmt.Println("Could not get S3 object:", err)
+			log.Println("Could not get S3 object:", err)
 			return
 		}
 
@@ -43,7 +44,7 @@ func handler(ctx context.Context, s3Event events.S3Event) {
 		p := lib.Json2CSV{}
 		process, err := p.Process(b)
 		if err != nil {
-			fmt.Println("Could not process JSON:", err)
+			log.Println("Could not process JSON:", err)
 			return
 		}
 
@@ -56,13 +57,13 @@ func handler(ctx context.Context, s3Event events.S3Event) {
 		}
 		_, err = s3Client.PutObject(putInput)
 		if err != nil {
-			fmt.Println("Could not upload CSV data:", err)
+			log.Println("Could not upload CSV data:", err)
 			return
 		}
-		fmt.Println("Successfully converted JSON to CSV and uploaded to S3")
+		log.Println("Successfully converted JSON to CSV and uploaded to S3")
 	}
 }
 
 func main() {
-	lambda.Start(handler)
+	lambda.Start(Handler)
 }
